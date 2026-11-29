@@ -75,7 +75,7 @@
       <div class="shopping-cart">
         <template x-for="(item, index) in $store.cart.items" :key="item.id">
         <div class="cart-item">
-          <img :src="`img/products/${item.img}`" :alt="item.name">
+          <img :src="`img/${item.img}`" :alt="item.name">
           <div class="item-detail">
             <h3 x-text="item.name"></h3>
             <div class="item-price">
@@ -128,6 +128,7 @@
         <main class="content">
           <h1>Mari Nikmati Secangkir <span>Kopi</span></h1>
           <p>Rasa pahit yang pas, berpadu dengan manis yang tertinggal di setiap cangkir.</p>
+          <a href="#products" class="cta">Pesan Sekarang</a>
         </main>
       </div>
     </section>
@@ -155,41 +156,19 @@
     <!-- About Section end -->
 
     <!-- Menu Section start -->
-    <section id="menu" class="menu">
+    <section id="menu" class="menu" x-data="menu">
       <h2><span>Menu</span> Kami</h2>
       <p>Pilihan minuman yang diracik langsung di bar setiap hari.</p>
 
       <div class="row">
-        <div class="menu-card">
-          <img src="img/menu/1.jpg" alt="Espresso" class="menu-card-img" />
-          <h3 class="menu-card-title">- Espresso -</h3>
-          <p class="menu-card-price">IDR 15K</p>
-        </div>
-        <div class="menu-card">
-          <img src="img/menu/2.jpg" alt="Matcha" class="menu-card-img" />
-          <h3 class="menu-card-title">- Matcha -</h3>
-          <p class="menu-card-price">IDR 25K</p>
-        </div>
-        <div class="menu-card">
-          <img src="img/menu/3.jpg" alt="Cappuccino" class="menu-card-img" />
-          <h3 class="menu-card-title">- Cappuccino -</h3>
-          <p class="menu-card-price">IDR 30K</p>
-        </div>
-        <div class="menu-card">
-          <img src="img/menu/4.jpg" alt="Espresso" class="menu-card-img" />
-          <h3 class="menu-card-title">- Espresso -</h3>
-          <p class="menu-card-price">IDR 15K</p>
-        </div>
-        <div class="menu-card">
-          <img src="img/menu/5.jpg" alt="Espresso" class="menu-card-img" />
-          <h3 class="menu-card-title">- Espresso -</h3>
-          <p class="menu-card-price">IDR 15K</p>
-        </div>
-        <div class="menu-card">
-          <img src="img/menu/6.jpg" alt="Espresso" class="menu-card-img" />
-          <h3 class="menu-card-title">- Espresso -</h3>
-          <p class="menu-card-price">IDR 15K</p>
-        </div>
+        <template x-for="item in items" :key="item.id">
+          <div class="menu-card">
+            <img :src="`img/${item.img}`" :alt="item.name" class="menu-card-img" />
+            <h3 class="menu-card-title" x-text="`- ${item.name} -`"></h3>
+            <p class="menu-card-price" x-text="rupiah(item.price)"></p>
+            <button type="button" class="menu-add-btn" @click="$store.cart.add(item)">+ Pesan</button>
+          </div>
+        </template>
       </div>
     </section>
     <!-- Menu Section end -->
@@ -215,7 +194,7 @@
               </a>
             </div>
             <div class="product-image">
-              <img :src="`img/products/${item.img}`" :alt="item.name" />
+              <img :src="`img/${item.img}`" :alt="item.name" />
             </div>
             <div class="product-content">
               <h3 x-text="item.name"></h3>
@@ -271,6 +250,10 @@
             <i data-feather="phone"></i>
             <input type="tel" id="contact-phone" placeholder="No HP" required />
           </div>
+          <div class="input-group input-group-textarea">
+            <i data-feather="message-square"></i>
+            <textarea id="contact-message" rows="3" placeholder="Pesan atau catatan" required></textarea>
+          </div>
           <button type="submit" class="btn">kirim pesan</button>
           <p id="contact-status" class="form-status" aria-live="polite"></p>
         </form>
@@ -281,15 +264,18 @@
     <!-- Footer start -->
     <footer>
       <div class="socials">
-        <a href="#"><i data-feather="instagram"></i></a>
-        <a href="#"><i data-feather="twitter"></i></a>
-        <a href="#"><i data-feather="facebook"></i></a>
+        <a href="#contact" aria-label="Instagram Kopi Kenangan Senja"><i data-feather="instagram"></i></a>
+        <a href="#contact" aria-label="Twitter Kopi Kenangan Senja"><i data-feather="twitter"></i></a>
+        <a href="#contact" aria-label="Facebook Kopi Kenangan Senja"><i data-feather="facebook"></i></a>
       </div>
+
+      <p class="footer-info">Pamulang Timur, Tangerang Selatan &bull; Buka Setiap Hari 08.00 - 22.00 WIB</p>
 
       <div class="links">
         <a href="#home">Home</a>
         <a href="#about">Tentang Kami</a>
         <a href="#menu">Menu</a>
+        <a href="#products">Produk</a>
         <a href="#contact">Kontak</a>
       </div>
 
@@ -312,7 +298,7 @@
         <a href="#" class="close-icon" @click.prevent="$store.detailModal.close()"><i data-feather="x"></i></a>
         <div class="modal-content" x-show="$store.detailModal.item">
           <img
-            :src="$store.detailModal.item ? `img/products/${$store.detailModal.item.img}` : 'img/products/1.jpg'"
+            :src="$store.detailModal.item ? `img/${$store.detailModal.item.img}` : 'img/products/1.jpg'"
             :alt="$store.detailModal.item ? $store.detailModal.item.name : 'Produk'"
           />
           <div class="product-content">
@@ -334,6 +320,9 @@
       </div>
     </div>
     <!-- Modal Box Item Detail end -->
+
+    <!-- Toast Notification -->
+    <div id="cart-toast" class="cart-toast" role="status" aria-live="polite"></div>
 
     <!-- Feather Icons -->
     <script>

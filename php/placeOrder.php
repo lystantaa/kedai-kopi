@@ -53,6 +53,12 @@ $catalog = [
     3 => ['name' => 'Primo Passo', 'price' => 30000],
     4 => ['name' => 'Aceh Gayo', 'price' => 35000],
     5 => ['name' => 'Sumatra Mandheling', 'price' => 40000],
+    101 => ['name' => 'Espresso', 'price' => 15000],
+    102 => ['name' => 'Matcha', 'price' => 25000],
+    103 => ['name' => 'Cappuccino', 'price' => 30000],
+    104 => ['name' => 'Americano', 'price' => 20000],
+    105 => ['name' => 'Double Espresso', 'price' => 22000],
+    106 => ['name' => 'Long Black', 'price' => 20000],
 ];
 
 $itemDetails = [];

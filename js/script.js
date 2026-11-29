@@ -126,10 +126,12 @@ if (contactForm) {
     const name = document.querySelector('#contact-name').value.trim();
     const email = document.querySelector('#contact-email').value.trim();
     const phone = document.querySelector('#contact-phone').value.trim();
+    const messageEl = document.querySelector('#contact-message');
+    const message = messageEl ? messageEl.value.trim() : '';
 
-    if (!name || !email || !phone) {
+    if (!name || !email || !phone || !message) {
       if (contactStatus) {
-        contactStatus.textContent = 'Mohon lengkapi nama, e-mail, dan nomor HP.';
+        contactStatus.textContent = 'Mohon lengkapi nama, e-mail, nomor HP, dan pesan.';
         contactStatus.classList.add('is-error');
       }
       return;

@@ -66,7 +66,8 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
   color: var(--text-muted);
   opacity: 0.75;
 }
@@ -398,7 +399,7 @@ input::placeholder {
 }
 
 .hero .content .cta {
-  margin-top: 1rem;
+  margin-top: 2rem;
   display: inline-block;
   padding: 1rem 3rem;
   font-size: 1.4rem;
@@ -406,6 +407,12 @@ input::placeholder {
   background-color: var(--primary);
   border-radius: 0.5rem;
   box-shadow: 1px 1px 3px rgba(43, 25, 16, 0.45);
+  transition: background-color 0.2s ease;
+}
+
+.hero .content .cta:hover {
+  background-color: var(--accent-warm);
+  color: #2b1910;
 }
 
 /* About Section */
@@ -434,6 +441,8 @@ input::placeholder {
 
 .about .row {
   display: flex;
+  align-items: center;
+  gap: 3rem;
 }
 
 .about .row .about-img {
@@ -442,10 +451,10 @@ input::placeholder {
 
 .about .row .about-img img {
   width: 100%;
-  -webkit-mask-image: url('../img/menu/splash.svg');
-  -webkit-mask-size: 50%;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
+  border-radius: 0.8rem;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0.8rem 2rem var(--card-shadow);
+  object-fit: cover;
 }
 
 .about .row .content {
@@ -513,6 +522,22 @@ input::placeholder {
 .menu .row .menu-card .menu-card-price {
   color: var(--primary);
   font-weight: 600;
+}
+
+.menu .row .menu-card .menu-add-btn {
+  margin-top: 0.8rem;
+  padding: 0.55rem 1.4rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--btn-text);
+  background-color: var(--btn-bg);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.menu .row .menu-card .menu-add-btn:hover {
+  background-color: var(--btn-hover);
 }
 
 /* Products Section */
@@ -626,12 +651,24 @@ input::placeholder {
   padding-left: 2rem;
 }
 
-.contact .row form .input-group input {
+.contact .row form .input-group input,
+.contact .row form .input-group textarea {
   width: 100%;
   padding: 2rem;
   font-size: 1.7rem;
+  font-family: inherit;
   background: none;
   color: var(--text-primary);
+}
+
+.contact .row form .input-group-textarea {
+  align-items: flex-start;
+  padding-top: 1.8rem;
+}
+
+.contact .row form .input-group-textarea textarea {
+  padding-top: 0;
+  resize: vertical;
 }
 
 .contact .row form .btn {
@@ -691,6 +728,35 @@ footer .socials a {
 footer .socials a:hover,
 footer .links a:hover {
   color: var(--accent-warm);
+}
+
+footer .footer-info {
+  font-size: 1.2rem;
+  color: var(--footer-credit);
+  margin-bottom: 1rem;
+}
+
+.cart-toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--accent-warm);
+  padding: 1rem 1.8rem;
+  border-radius: 0.6rem;
+  font-size: 1.3rem;
+  box-shadow: 0 0.8rem 2rem var(--card-shadow);
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 10000;
+}
+
+.cart-toast.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 footer .links {

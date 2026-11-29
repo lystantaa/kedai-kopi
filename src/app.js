@@ -1,38 +1,61 @@
+const CART_STORAGE_KEY = 'kenangan_senja_cart';
+let toastTimer = null;
+
+const showCartToast = (message) => {
+  const toast = document.querySelector('#cart-toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+};
+
 document.addEventListener('alpine:init', () => {
+  Alpine.data('menu', () => ({
+    items: [
+      { id: 101, name: 'Espresso', img: 'menu/1.jpg', price: 15000 },
+      { id: 102, name: 'Matcha', img: 'menu/2.jpg', price: 25000 },
+      { id: 103, name: 'Cappuccino', img: 'menu/3.jpg', price: 30000 },
+      { id: 104, name: 'Americano', img: 'menu/4.jpg', price: 20000 },
+      { id: 105, name: 'Double Espresso', img: 'menu/5.jpg', price: 22000 },
+      { id: 106, name: 'Long Black', img: 'menu/6.jpg', price: 20000 },
+    ],
+  }));
+
   Alpine.data('products', () => ({
     items: [
       {
         id: 1,
         name: 'Robusta Brazil',
-        img: '1.jpg',
+        img: 'products/1.jpg',
         price: 20000,
         description: 'Biji kopi Robusta asal Brazil dengan bodi tebal, aroma cokelat gelap, dan rasa kacang sangrai. Cocok untuk espresso maupun kopi susu.',
       },
       {
         id: 2,
         name: 'Arabica Blend',
-        img: '2.jpg',
+        img: 'products/2.jpg',
         price: 25000,
         description: 'Perpaduan biji Arabica pilihan dengan tingkat keasaman seimbang, rasa manis karamel lembut, dan rasa akhir yang bersih untuk seduhan harian.',
       },
       {
         id: 3,
         name: 'Primo Passo',
-        img: '3.jpg',
+        img: 'products/3.jpg',
         price: 30000,
         description: 'Racikan sangrai medium-dark dengan aroma rempah halus, rasa cokelat susu, dan tekstur lembut di setiap tegukan.',
       },
       {
         id: 4,
         name: 'Aceh Gayo',
-        img: '4.jpg',
+        img: 'products/4.jpg',
         price: 35000,
         description: 'Single origin dataran tinggi Gayo dengan karakter earthy yang khas, keasaman lembut, serta aroma herbal dan rempah hangat.',
       },
       {
         id: 5,
         name: 'Sumatra Mandheling',
-        img: '5.jpg',
+        img: 'products/5.jpg',
         price: 40000,
         description: 'Kopi single origin Sumatra berbodi penuh dengan keasaman rendah, nuansa cokelat hitam, dan rasa manis alami yang tahan lama.',
       },
@@ -56,61 +79,78 @@ document.addEventListener('alpine:init', () => {
     total: 0,
     quantity: 0,
 
-    add(newItem) {
-      // cek apakah ada barang yang sama di cart
-      const cartItem = this.items.find((item) => item.id === newItem.id);
+    init() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return;
 
-      // jika belum ada atau cart kosong
-      if (!cartItem) {
-        this.items.push({ ...newItem, quantity: 1, total: newItem.price });
-        this.quantity++;
-        this.total += newItem.price;
-      } else {
-        // jika barang sudah ada, cek apakah barang beda atau sama dengan yang ada di cart
-        this.items = this.items.map((item) => {
-          // jika barang berbeda
-          if (item.id !== newItem.id) {
-            return item;
-          } else {
-            // jika barang sudah ada, tambah quantity dan totalnya
-            item.quantity++;
-            item.total = item.price * item.quantity;
-            this.quantity++;
-            this.total += item.price;
-            return item;
-          }
-        });
+        this.items = parsed
+          .filter((item) => item && typeof item.id === 'number' && typeof item.price === 'number' && item.quantity > 0)
+          .map((item) => ({ ...item, total: item.price * item.quantity }));
+        this.recalculate();
+      } catch (err) {
+        this.items = [];
       }
     },
 
-    remove(id) {
-      // ambil item yang mau diremove berdasarkan id
-      const cartItem = this.items.find((item) => item.id === id);
+    recalculate() {
+      this.quantity = this.items.reduce((sum, item) => sum + item.quantity, 0);
+      this.total = this.items.reduce((sum, item) => sum + item.total, 0);
+    },
 
-      // cek apakah item ditemukan
+    save() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.items));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+      if (typeof validateCheckoutForm === 'function') {
+        validateCheckoutForm();
+      }
+    },
+
+    clear() {
+      this.items = [];
+      this.recalculate();
+      this.save();
+    },
+
+    add(newItem) {
+      const cartItem = this.items.find((item) => item.id === newItem.id);
+
+      if (!cartItem) {
+        this.items.push({ ...newItem, quantity: 1, total: newItem.price });
+      } else {
+        this.items = this.items.map((item) => {
+          if (item.id !== newItem.id) return item;
+          const nextQty = item.quantity + 1;
+          return { ...item, quantity: nextQty, total: item.price * nextQty };
+        });
+      }
+
+      this.recalculate();
+      this.save();
+      showCartToast(`${newItem.name} ditambahkan ke keranjang`);
+    },
+
+    remove(id) {
+      const cartItem = this.items.find((item) => item.id === id);
       if (!cartItem) return;
 
-      // jika item lebih dari 1
       if (cartItem.quantity > 1) {
-        // telusuri 1 1
         this.items = this.items.map((item) => {
-          // jika bukan barang yang diklik
-          if (item.id !== id) {
-            return item;
-          } else {
-            item.quantity--;
-            item.total = item.price * item.quantity;
-            this.quantity--;
-            this.total -= item.price;
-            return item;
-          }
+          if (item.id !== id) return item;
+          const nextQty = item.quantity - 1;
+          return { ...item, quantity: nextQty, total: item.price * nextQty };
         });
-      } else if (cartItem.quantity === 1) {
-        // jika barangnya sisa 1
+      } else {
         this.items = this.items.filter((item) => item.id !== id);
-        this.quantity--;
-        this.total -= cartItem.price;
       }
+
+      this.recalculate();
+      this.save();
     },
   });
 });
@@ -175,12 +215,9 @@ form.addEventListener('submit', async function (e) {
       setCheckoutStatus('');
       window.snap.pay(result.token, {
         onSuccess: () => {
-          cart.items = [];
-          cart.quantity = 0;
-          cart.total = 0;
+          cart.clear();
           form.reset();
           setCheckoutStatus('Pembayaran berhasil. Terima kasih!');
-          validateCheckoutForm();
         },
         onPending: () => {
           setCheckoutStatus('Menunggu penyelesaian pembayaran.');
