@@ -87,10 +87,14 @@
               <span x-text="rupiah(item.total)"></span>
             </div>
           </div>
+          <button type="button" class="cart-item-remove" @click="$store.cart.removeItem(item.id)" aria-label="Hapus item">&times;</button>
         </div>
        </template>
        <h4 x-show="!$store.cart.items.length" style="margin-top: 1rem;">Keranjang Masih Kosong</h4>
        <h4 x-show="$store.cart.items.length">Total : <span x-text="rupiah($store.cart.total)"></span></h4>
+       <div class="cart-actions" x-show="$store.cart.items.length">
+         <button type="button" class="cart-clear-btn" @click="$store.cart.clear()">Kosongkan Keranjang</button>
+       </div>
 
 
        <div class="form-container" x-show="$store.cart.items.length">
@@ -114,6 +118,10 @@
           </label>
 
           <button class="checkout-button disabled" type="submit" id="checkout-button" value="checkout">Bayar Sekarang</button>
+          <div class="checkout-secondary-actions">
+            <button type="button" id="copy-order-btn" class="checkout-secondary-btn">Salin Ringkasan Pesanan</button>
+            <button type="button" id="demo-checkout-btn" class="checkout-secondary-btn" x-show="$store.cart.demoFallbackReady">Selesaikan Pesanan (Demo)</button>
+          </div>
           <p id="checkout-status" class="form-status" aria-live="polite"></p>
 
         </form>
@@ -178,10 +186,14 @@
       <div class="row">
         <template x-for="item in items" :key="item.id">
           <div class="menu-card" :data-category="item.category">
+            <span class="card-badge" x-show="item.badge" x-text="item.badge"></span>
             <img :src="`img/${item.img}`" :alt="item.name" class="menu-card-img" />
             <h3 class="menu-card-title" x-text="`- ${item.name} -`"></h3>
             <p class="menu-card-price" x-text="rupiah(item.price)"></p>
-            <button type="button" class="menu-add-btn" @click="$store.cart.add(item)">+ Pesan</button>
+            <div class="menu-card-actions">
+              <button type="button" class="menu-detail-btn" @click="$store.detailModal.open(item)">Detail</button>
+              <button type="button" class="menu-add-btn" @click="$store.cart.add(item)">+ Pesan</button>
+            </div>
           </div>
         </template>
       </div>
@@ -196,6 +208,7 @@
       <div class="row">
         <template x-for="(item, index) in items" :key="item.id">
           <div class="product-card">
+            <span class="card-badge" x-show="item.badge" x-text="item.badge"></span>
             <div class="product-icons">
               <a href="#" @click.prevent="$store.cart.add(item)">
                 <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

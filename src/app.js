@@ -45,12 +45,56 @@ const writeJsonStorage = (key, value) => {
 document.addEventListener('alpine:init', () => {
   Alpine.data('menu', () => ({
     items: [
-      { id: 101, name: 'Espresso', category: 'espresso', img: 'menu/1.jpg', price: 15000 },
-      { id: 102, name: 'Matcha', category: 'milk-tea', img: 'menu/2.jpg', price: 25000 },
-      { id: 103, name: 'Cappuccino', category: 'milk-tea', img: 'menu/3.jpg', price: 30000 },
-      { id: 104, name: 'Americano', category: 'espresso', img: 'menu/4.jpg', price: 20000 },
-      { id: 105, name: 'Double Espresso', category: 'espresso', img: 'menu/5.jpg', price: 22000 },
-      { id: 106, name: 'Long Black', category: 'espresso', img: 'menu/6.jpg', price: 20000 },
+      {
+        id: 101,
+        name: 'Espresso',
+        category: 'espresso',
+        img: 'menu/1.jpg',
+        price: 15000,
+        description: 'Ekstraksi kopi murni bertekanan tinggi dengan crema keemasan tebal, rasa pekat, dan aroma sangrai yang kuat.',
+      },
+      {
+        id: 102,
+        name: 'Matcha',
+        category: 'milk-tea',
+        img: 'menu/2.jpg',
+        price: 25000,
+        badge: 'Best Seller',
+        description: 'Bubuk matcha pilihan berpadu susu hangat yang creamy dengan rasa umami lembut dan manis yang seimbang.',
+      },
+      {
+        id: 103,
+        name: 'Cappuccino',
+        category: 'milk-tea',
+        img: 'menu/3.jpg',
+        price: 30000,
+        badge: 'Best Seller',
+        description: 'Kombinasi espresso, susu steamed, dan microfoam lembut dengan taburan tipis cokelat di atasnya.',
+      },
+      {
+        id: 104,
+        name: 'Americano',
+        category: 'espresso',
+        img: 'menu/4.jpg',
+        price: 20000,
+        description: 'Espresso yang dituang ke dalam air panas sehingga menghasilkan kopi hitam dengan bodi lebih ringan dan rasa bersih.',
+      },
+      {
+        id: 105,
+        name: 'Double Espresso',
+        category: 'espresso',
+        img: 'menu/5.jpg',
+        price: 22000,
+        description: 'Dua shot espresso penuh untuk karakter rasa lebih intens, tebal, dan energi ekstra saat bekerja.',
+      },
+      {
+        id: 106,
+        name: 'Long Black',
+        category: 'espresso',
+        img: 'menu/6.jpg',
+        price: 20000,
+        description: 'Air panas yang diberi dua shot espresso di atasnya untuk menjaga lapisan crema tetap utuh dan aromatik.',
+      },
     ],
   }));
 
@@ -68,6 +112,7 @@ document.addEventListener('alpine:init', () => {
         name: 'Arabica Blend',
         img: 'products/2.jpg',
         price: 25000,
+        badge: 'Best Seller',
         description: 'Perpaduan biji Arabica pilihan dengan tingkat keasaman seimbang, rasa manis karamel lembut, dan rasa akhir yang bersih untuk seduhan harian.',
       },
       {
@@ -82,6 +127,7 @@ document.addEventListener('alpine:init', () => {
         name: 'Aceh Gayo',
         img: 'products/4.jpg',
         price: 35000,
+        badge: 'Best Seller',
         description: 'Single origin dataran tinggi Gayo dengan karakter earthy yang khas, keasaman lembut, serta aroma herbal dan rempah hangat.',
       },
       {
@@ -111,6 +157,7 @@ document.addEventListener('alpine:init', () => {
     total: 0,
     quantity: 0,
     lastOrder: null,
+    demoFallbackReady: false,
 
     init() {
       const savedItems = readJsonStorage(CART_STORAGE_KEY, []);
@@ -141,6 +188,7 @@ document.addEventListener('alpine:init', () => {
 
     clear() {
       this.items = [];
+      this.demoFallbackReady = false;
       this.recalculate();
       this.save();
     },
@@ -190,12 +238,20 @@ document.addEventListener('alpine:init', () => {
       this.recalculate();
       this.save();
     },
+
+    removeItem(id) {
+      this.items = this.items.filter((item) => item.id !== id);
+      this.recalculate();
+      this.save();
+    },
   });
 });
 
 const checkoutButton = document.querySelector('.checkout-button');
 const checkoutStatus = document.querySelector('#checkout-status');
 const checkoutForm = document.querySelector('#checkoutForm');
+const copyOrderBtn = document.querySelector('#copy-order-btn');
+const demoCheckoutBtn = document.querySelector('#demo-checkout-btn');
 
 const setCheckoutStatus = (message, isError = false) => {
   if (!checkoutStatus) return;
@@ -203,18 +259,65 @@ const setCheckoutStatus = (message, isError = false) => {
   checkoutStatus.classList.toggle('is-error', isError);
 };
 
+const getCustomerValues = () => {
+  if (!checkoutForm) return { name: '', email: '', phone: '' };
+  return {
+    name: checkoutForm.querySelector('#name').value.trim(),
+    email: checkoutForm.querySelector('#email').value.trim(),
+    phone: checkoutForm.querySelector('#phone').value.trim(),
+  };
+};
+
 const validateCheckoutForm = () => {
   if (!checkoutForm || !checkoutButton) return;
 
-  const name = checkoutForm.querySelector('#name').value.trim();
-  const email = checkoutForm.querySelector('#email').value.trim();
-  const phone = checkoutForm.querySelector('#phone').value.trim();
+  const { name, email, phone } = getCustomerValues();
   const hasCartItems = typeof Alpine !== 'undefined' && Alpine.store('cart').items.length > 0;
   const isValid = hasCartItems && name.length > 0 && email.length > 0 && phone.length > 0;
 
   checkoutButton.disabled = !isValid;
   checkoutButton.classList.toggle('disabled', !isValid);
 };
+
+/**
+ * Format cart contents and optional customer info into plain text for copying.
+ */
+const buildOrderSummaryText = (cart, customer) => {
+  const lines = cart.items.map((item) => `- ${item.name} (${item.quantity} x ${rupiah(item.price)}) = ${rupiah(item.total)}`);
+  const header = customer.name ? `Pelanggan: ${customer.name} (${customer.phone || '-'})` : 'Ringkasan Pesanan Kopi Kenangan Senja';
+  return `${header}\n${lines.join('\n')}\nTotal: ${rupiah(cart.total)}`;
+};
+
+if (copyOrderBtn) {
+  copyOrderBtn.addEventListener('click', async () => {
+    const cart = Alpine.store('cart');
+    if (!cart.items.length) return;
+
+    const text = buildOrderSummaryText(cart, getCustomerValues());
+    try {
+      await navigator.clipboard.writeText(text);
+      setCheckoutStatus('Ringkasan pesanan disalin ke clipboard.');
+    } catch (err) {
+      setCheckoutStatus('Gagal menyalin otomatis. Silakan salin manual dari keranjang.', true);
+    }
+  });
+}
+
+if (demoCheckoutBtn) {
+  demoCheckoutBtn.addEventListener('click', () => {
+    const cart = Alpine.store('cart');
+    if (!cart.items.length) return;
+
+    const demoOrderId = `DEMO-${Date.now().toString().slice(-6)}`;
+    cart.saveLastOrder({
+      orderId: demoOrderId,
+      grossAmount: cart.total,
+    });
+    cart.clear();
+    if (checkoutForm) checkoutForm.reset();
+    setCheckoutStatus(`Pesanan demo ${demoOrderId} berhasil dicatat.`);
+  });
+}
 
 if (checkoutForm && checkoutButton) {
   checkoutButton.disabled = true;
@@ -233,6 +336,7 @@ if (checkoutForm && checkoutButton) {
     const data = new URLSearchParams(new FormData(checkoutForm));
     checkoutButton.disabled = true;
     checkoutButton.classList.add('disabled');
+    cart.demoFallbackReady = false;
     setCheckoutStatus('Memproses pembayaran...');
 
     try {
@@ -240,13 +344,17 @@ if (checkoutForm && checkoutButton) {
       const result = await response.json();
 
       if (!response.ok || !result.token) {
+        if (response.status >= 500) {
+          cart.demoFallbackReady = true;
+        }
         setCheckoutStatus(result.error || 'Gagal membuat transaksi.', true);
         validateCheckoutForm();
         return;
       }
 
       if (!window.snap || typeof window.snap.pay !== 'function') {
-        setCheckoutStatus('Token transaksi dibuat, tetapi Midtrans Snap belum dimuat.', true);
+        cart.demoFallbackReady = true;
+        setCheckoutStatus('Midtrans Snap belum dimuat. Anda dapat menyelesaikan pesanan sebagai demo.', true);
         validateCheckoutForm();
         return;
       }
@@ -267,7 +375,8 @@ if (checkoutForm && checkoutButton) {
           validateCheckoutForm();
         },
         onError: () => {
-          setCheckoutStatus('Pembayaran gagal diproses.', true);
+          cart.demoFallbackReady = true;
+          setCheckoutStatus('Pembayaran gagal diproses. Bisa gunakan Mode Demo.', true);
           validateCheckoutForm();
         },
         onClose: () => {
@@ -276,7 +385,8 @@ if (checkoutForm && checkoutButton) {
         },
       });
     } catch (err) {
-      setCheckoutStatus('Tidak dapat terhubung ke server pembayaran.', true);
+      cart.demoFallbackReady = true;
+      setCheckoutStatus('Gateway tidak terjangkau. Bisa selesaikan pesanan dengan Mode Demo.', true);
       validateCheckoutForm();
     }
   });

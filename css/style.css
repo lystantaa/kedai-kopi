@@ -282,10 +282,45 @@ textarea::placeholder {
   font-size: 1.1rem;
 }
 
+.shopping-cart .cart-item .cart-item-remove {
+  margin-left: auto;
+  background: none;
+  color: var(--text-muted);
+  font-size: 2rem;
+  line-height: 1;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+}
+
+.shopping-cart .cart-item .cart-item-remove:hover {
+  color: #b83b2b;
+}
+
 .shopping-cart h4 {
   font-size: 1.6rem;
   margin-top: -1rem;
   text-align: center;
+}
+
+.shopping-cart .cart-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.8rem;
+}
+
+.shopping-cart .cart-clear-btn {
+  background: none;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  padding: 0.45rem 1.2rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.shopping-cart .cart-clear-btn:hover {
+  color: #b83b2b;
+  border-color: #b83b2b;
 }
 
 /* Checkout-form */
@@ -342,6 +377,28 @@ textarea::placeholder {
 
 .form-container .checkout-button:hover:not(.disabled) {
   background-color: var(--btn-hover);
+}
+
+.form-container .checkout-secondary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.form-container .checkout-secondary-btn {
+  padding: 0.7rem 1rem;
+  font-size: 1.05rem;
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.form-container .checkout-secondary-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .form-container .checkout-button.disabled {
@@ -524,12 +581,27 @@ textarea::placeholder {
 
 .menu .row .menu-card,
 .products .product-card {
+  position: relative;
   text-align: center;
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: 0.8rem;
   padding: 1.5rem;
   transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.card-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: var(--primary);
+  color: #faf6ef;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px var(--card-shadow);
+  z-index: 2;
 }
 
 .menu .row .menu-card:hover,
@@ -568,16 +640,37 @@ textarea::placeholder {
   font-weight: 700;
 }
 
-.menu .row .menu-card .menu-add-btn {
+.menu .row .menu-card .menu-card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
   margin-top: 0.9rem;
-  padding: 0.6rem 1.5rem;
+}
+
+.menu .row .menu-card .menu-detail-btn,
+.menu .row .menu-card .menu-add-btn {
+  padding: 0.6rem 1.2rem;
   font-size: 1.2rem;
   font-weight: 600;
-  color: var(--btn-text);
-  background-color: var(--btn-bg);
   border-radius: 0.4rem;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu .row .menu-card .menu-detail-btn {
+  color: var(--text-primary);
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.menu .row .menu-card .menu-detail-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.menu .row .menu-card .menu-add-btn {
+  color: var(--btn-text);
+  background-color: var(--btn-bg);
 }
 
 .menu .row .menu-card .menu-add-btn:hover {
