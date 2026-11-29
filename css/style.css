@@ -218,7 +218,8 @@ input::placeholder {
   right: -100%;
   height: 100vh;
   width: 35rem;
-  padding: 0 1.5rem;
+  padding: 0 1.5rem 8rem;
+  overflow-y: auto;
   background-color: var(--surface-elevated);
   color: var(--text-primary);
   border-left: 1px solid var(--border-subtle);
@@ -254,8 +255,7 @@ input::placeholder {
   font-size: 1.2rem;
 }
 
-.shopping-cart .cart-item #add,
-.shopping-cart .cart-item #remove {
+.shopping-cart .cart-item .cart-qty-btn {
   display: inline-block;
   padding: 2px 5px;
   cursor: pointer;
@@ -647,6 +647,25 @@ input::placeholder {
 
 .contact .row form .btn:hover {
   background-color: var(--btn-hover);
+}
+
+.form-status {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+  color: var(--primary);
+  min-height: 1.6rem;
+}
+
+.form-status.is-error {
+  color: #b83b2b;
+}
+
+.search-empty {
+  width: 100%;
+  text-align: center;
+  padding: 2rem;
+  font-size: 1.4rem;
+  color: var(--text-muted);
 }
 
 /* Footer */

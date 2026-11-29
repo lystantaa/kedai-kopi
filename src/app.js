@@ -117,14 +117,22 @@ document.addEventListener('alpine:init', () => {
 
 // Form Validasi
 const checkoutButton = document.querySelector('.checkout-button');
+const checkoutStatus = document.querySelector('#checkout-status');
 checkoutButton.disabled = true;
+
+const setCheckoutStatus = (message, isError = false) => {
+  if (!checkoutStatus) return;
+  checkoutStatus.textContent = message;
+  checkoutStatus.classList.toggle('is-error', isError);
+};
 
 const form = document.querySelector('#checkoutForm');
 const validateCheckoutForm = () => {
   const name = form.querySelector('#name').value.trim();
   const email = form.querySelector('#email').value.trim();
   const phone = form.querySelector('#phone').value.trim();
-  const isValid = name.length > 0 && email.length > 0 && phone.length > 0;
+  const cartHasItems = Alpine.store('cart').items.length > 0;
+  const isValid = cartHasItems && name.length > 0 && email.length > 0 && phone.length > 0;
 
   checkoutButton.disabled = !isValid;
   checkoutButton.classList.toggle('disabled', !isValid);
@@ -133,32 +141,71 @@ const validateCheckoutForm = () => {
 form.addEventListener('input', validateCheckoutForm);
 form.addEventListener('keyup', validateCheckoutForm);
 
-// kirim data ketika tombol checkout diklik
-checkoutButton.addEventListener('click', async function (e) {
+// kirim data ketika form checkout disubmit
+form.addEventListener('submit', async function (e) {
   e.preventDefault();
+
+  const cart = Alpine.store('cart');
+  if (!cart.items.length) {
+    setCheckoutStatus('Keranjang belanja masih kosong.', true);
+    return;
+  }
 
   const formData = new FormData(form);
   const data = new URLSearchParams(formData);
-  const objData = Object.fromEntries(data);
 
-  // const message = formatMessage(objData);
-  // window.open('http://wa.me/6288211402552?text=' + encodeURIComponent(message));
+  checkoutButton.disabled = true;
+  checkoutButton.classList.add('disabled');
+  setCheckoutStatus('Memproses pembayaran...');
 
-  // minta transection token ajax / fetch
   try {
     const response = await fetch('php/placeOrder.php', {
       method: 'POST',
       body: data,
     });
-    const token = await response.text();
-    console.log(token);
-    // window.snap.pay('TRANSACTION_TOKEN_HERE');
+    const result = await response.json();
+
+    if (!response.ok || !result.token) {
+      setCheckoutStatus(result.error || 'Gagal membuat transaksi.', true);
+      validateCheckoutForm();
+      return;
+    }
+
+    if (window.snap && typeof window.snap.pay === 'function') {
+      setCheckoutStatus('');
+      window.snap.pay(result.token, {
+        onSuccess: () => {
+          cart.items = [];
+          cart.quantity = 0;
+          cart.total = 0;
+          form.reset();
+          setCheckoutStatus('Pembayaran berhasil. Terima kasih!');
+          validateCheckoutForm();
+        },
+        onPending: () => {
+          setCheckoutStatus('Menunggu penyelesaian pembayaran.');
+          validateCheckoutForm();
+        },
+        onError: () => {
+          setCheckoutStatus('Pembayaran gagal diproses.', true);
+          validateCheckoutForm();
+        },
+        onClose: () => {
+          setCheckoutStatus('Jendela pembayaran ditutup.');
+          validateCheckoutForm();
+        },
+      });
+    } else {
+      setCheckoutStatus('Token transaksi dibuat, tetapi Midtrans Snap belum dimuat.', true);
+      validateCheckoutForm();
+    }
   } catch (err) {
-    console.log(err.message);
+    setCheckoutStatus('Tidak dapat terhubung ke server pembayaran.', true);
+    validateCheckoutForm();
   }
 });
 
-// untuk format pesan whatsapp
+// untuk format pesan ringkasan pesanan
 const formatMessage = (obj) => {
   return `Data Customer
   Nama  :  ${obj.name}
@@ -166,8 +213,9 @@ const formatMessage = (obj) => {
   No HP :  ${obj.phone}
 
 Data Pesanan
-${JSON.parse(obj.items).map((item) => `${item.name} ${item.quantity} x ${rupiah(item.total)} \n`)}
-TOTAL: ${rupiah(obj.total)}
+${JSON.parse(obj.items)
+  .map((item) => `${item.name} ${item.quantity} x ${rupiah(item.total)}\n`)
+  .join('')}TOTAL: ${rupiah(obj.total)}
 
 Terima kasih telah memesan di kedai kopi kami.`;
 };
