@@ -89,7 +89,7 @@
           </div>
         </div>
        </template>
-       <h4 x-show="!$store.cart.items.length" style="margin-top: 1rem;">Cart Is Empty</h4>
+       <h4 x-show="!$store.cart.items.length" style="margin-top: 1rem;">Keranjang Masih Kosong</h4>
        <h4 x-show="$store.cart.items.length">Total : <span x-text="rupiah($store.cart.total)"></span></h4>
 
 
@@ -97,23 +97,23 @@
         <form action="" id="checkoutForm">
           <input type="hidden" name="items" :value="JSON.stringify($store.cart.items.map(({ id, quantity }) => ({ id, quantity })))">
           <input type="hidden" name="total" :value="$store.cart.total">
-          <h5>Customer Detail</h5>
+          <h5>Detail Pelanggan</h5>
           <label for="name">
-            <span>Name </span>
+            <span>Nama </span>
             <input type="text" name="name" id="name" required>
           </label>
 
           <label for="email">
-            <span>Email </span>
+            <span>E-mail </span>
             <input type="email" name="email" id="email" required>
           </label>
 
           <label for="phone">
-            <span>Phone </span>
+            <span>No HP </span>
             <input type="tel" name="phone" id="phone" autocomplete="off" required>
           </label>
 
-          <button class="checkout-button disabled" type="submit" id="checkout-button" value="checkout">Checkout</button>
+          <button class="checkout-button disabled" type="submit" id="checkout-button" value="checkout">Bayar Sekarang</button>
           <p id="checkout-status" class="form-status" aria-live="polite"></p>
 
         </form>
@@ -295,7 +295,7 @@
       </div>
 
       <div class="credit">
-        <p>Created by <a href="#home">Dafi - Ghali - Lystanta - Ananda Fatur</a>. | &copy; 2026.</p>
+        <p>Dibuat oleh <a href="#home">Dafi - Ghali - Lystanta - Ananda Fatur</a>. | &copy; 2026.</p>
       </div>
     </footer>
     <!-- Footer end -->
@@ -328,7 +328,7 @@
             </div>
             <div class="product-price" x-text="$store.detailModal.item ? rupiah($store.detailModal.item.price) : ''"></div>
             <a href="#" @click.prevent="if ($store.detailModal.item) { $store.cart.add($store.detailModal.item); $store.detailModal.close(); }">
-              <i data-feather="shopping-cart"></i> <span>add to cart</span>
+              <i data-feather="shopping-cart"></i> <span>Tambah ke Keranjang</span>
             </a>
           </div>
         </div>
