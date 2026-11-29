@@ -402,23 +402,6 @@ textarea::placeholder {
   text-shadow: 1px 2px 8px rgba(20, 10, 5, 0.85);
 }
 
-.hero .content .cta {
-  margin-top: 2rem;
-  display: inline-block;
-  padding: 1rem 3rem;
-  font-size: 1.4rem;
-  color: #faf6ef;
-  background-color: var(--primary);
-  border-radius: 0.5rem;
-  box-shadow: 1px 1px 3px rgba(43, 25, 16, 0.45);
-  transition: background-color 0.2s ease;
-}
-
-.hero .content .cta:hover {
-  background-color: var(--accent-warm);
-  color: #2b1910;
-}
-
 /* About Section */
 .about,
 .menu,
