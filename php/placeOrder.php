@@ -1,20 +1,10 @@
 <?php
 declare(strict_types=1);
 
-header('Content-Type: application/json; charset=utf-8');
-
-function jsonResponse(int $statusCode, array $payload): void
-{
-    http_response_code($statusCode);
-    echo json_encode($payload);
-    exit;
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    jsonResponse(405, ['error' => 'Method tidak diizinkan.']);
-}
-
+require_once dirname(__FILE__) . '/helpers.php';
 require_once dirname(__FILE__) . '/midtrans-php-master/Midtrans.php';
+
+requirePostMethod();
 
 $configPath = dirname(__FILE__) . '/config.php';
 $midtransConfig = file_exists($configPath) ? require $configPath : [];
@@ -24,29 +14,15 @@ if ($serverKey === '') {
     jsonResponse(500, ['error' => 'Konfigurasi server pembayaran belum diatur.']);
 }
 
-$name = trim((string) ($_POST['name'] ?? ''));
-$email = trim((string) ($_POST['email'] ?? ''));
-$phone = trim((string) ($_POST['phone'] ?? ''));
+$customer = validateCustomerInput($_POST);
 $rawItems = (string) ($_POST['items'] ?? '');
-
-if ($name === '' || mb_strlen($name) > 100) {
-    jsonResponse(400, ['error' => 'Nama pelanggan tidak valid.']);
-}
-
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    jsonResponse(400, ['error' => 'Format e-mail tidak valid.']);
-}
-
-if (!preg_match('/^[0-9+\-\s]{7,20}$/', $phone)) {
-    jsonResponse(400, ['error' => 'Nomor telepon tidak valid.']);
-}
 
 $requestedItems = json_decode($rawItems, true);
 if (json_last_error() !== JSON_ERROR_NONE || !is_array($requestedItems) || count($requestedItems) === 0) {
     jsonResponse(400, ['error' => 'Daftar pesanan tidak valid atau kosong.']);
 }
 
-// Harga dan nama produk resmi dihitung di sisi server untuk mencegah manipulasi harga dari client
+// Authoritative server-side catalog prevents client-side price tampering
 $catalog = [
     1 => ['name' => 'Robusta Brazil', 'price' => 20000],
     2 => ['name' => 'Arabica Blend', 'price' => 25000],
@@ -103,16 +79,20 @@ $params = [
         'gross_amount' => $grossAmount,
     ],
     'customer_details' => [
-        'first_name' => $name,
-        'email' => $email,
-        'phone' => $phone,
+        'first_name' => $customer['name'],
+        'email' => $customer['email'],
+        'phone' => $customer['phone'],
     ],
     'item_details' => $itemDetails,
 ];
 
 try {
     $snapToken = \Midtrans\Snap::getSnapToken($params);
-    jsonResponse(200, ['token' => $snapToken, 'order_id' => $orderId, 'gross_amount' => $grossAmount]);
+    jsonResponse(200, [
+        'token' => $snapToken,
+        'order_id' => $orderId,
+        'gross_amount' => $grossAmount,
+    ]);
 } catch (\Throwable $e) {
     jsonResponse(502, ['error' => 'Gagal memproses transaksi pembayaran ke gateway.']);
 }

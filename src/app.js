@@ -1,24 +1,56 @@
 const CART_STORAGE_KEY = 'kenangan_senja_cart';
+const LAST_ORDER_STORAGE_KEY = 'kenangan_senja_last_order';
 let toastTimer = null;
 
+/**
+ * Display a brief floating notification in the bottom-right corner.
+ */
 const showCartToast = (message) => {
   const toast = document.querySelector('#cart-toast');
   if (!toast) return;
+
   toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
 };
 
+/**
+ * Safely read and parse a JSON value from localStorage.
+ */
+const readJsonStorage = (key, fallback = null) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) {
+    return fallback;
+  }
+};
+
+/**
+ * Safely persist a JSON-serializable value to localStorage.
+ */
+const writeJsonStorage = (key, value) => {
+  try {
+    if (value === null) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+  } catch (err) {
+    // Ignore storage quota or private-mode restrictions
+  }
+};
+
 document.addEventListener('alpine:init', () => {
   Alpine.data('menu', () => ({
     items: [
-      { id: 101, name: 'Espresso', img: 'menu/1.jpg', price: 15000 },
-      { id: 102, name: 'Matcha', img: 'menu/2.jpg', price: 25000 },
-      { id: 103, name: 'Cappuccino', img: 'menu/3.jpg', price: 30000 },
-      { id: 104, name: 'Americano', img: 'menu/4.jpg', price: 20000 },
-      { id: 105, name: 'Double Espresso', img: 'menu/5.jpg', price: 22000 },
-      { id: 106, name: 'Long Black', img: 'menu/6.jpg', price: 20000 },
+      { id: 101, name: 'Espresso', category: 'espresso', img: 'menu/1.jpg', price: 15000 },
+      { id: 102, name: 'Matcha', category: 'milk-tea', img: 'menu/2.jpg', price: 25000 },
+      { id: 103, name: 'Cappuccino', category: 'milk-tea', img: 'menu/3.jpg', price: 30000 },
+      { id: 104, name: 'Americano', category: 'espresso', img: 'menu/4.jpg', price: 20000 },
+      { id: 105, name: 'Double Espresso', category: 'espresso', img: 'menu/5.jpg', price: 22000 },
+      { id: 106, name: 'Long Black', category: 'espresso', img: 'menu/6.jpg', price: 20000 },
     ],
   }));
 
@@ -78,20 +110,20 @@ document.addEventListener('alpine:init', () => {
     items: [],
     total: 0,
     quantity: 0,
+    lastOrder: null,
 
     init() {
-      try {
-        const raw = localStorage.getItem(CART_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return;
-
-        this.items = parsed
+      const savedItems = readJsonStorage(CART_STORAGE_KEY, []);
+      if (Array.isArray(savedItems)) {
+        this.items = savedItems
           .filter((item) => item && typeof item.id === 'number' && typeof item.price === 'number' && item.quantity > 0)
           .map((item) => ({ ...item, total: item.price * item.quantity }));
         this.recalculate();
-      } catch (err) {
-        this.items = [];
+      }
+
+      const savedOrder = readJsonStorage(LAST_ORDER_STORAGE_KEY, null);
+      if (savedOrder && savedOrder.orderId) {
+        this.lastOrder = savedOrder;
       }
     },
 
@@ -101,11 +133,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     save() {
-      try {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.items));
-      } catch (err) {
-        // Ignore storage quota errors
-      }
+      writeJsonStorage(CART_STORAGE_KEY, this.items);
       if (typeof validateCheckoutForm === 'function') {
         validateCheckoutForm();
       }
@@ -117,10 +145,20 @@ document.addEventListener('alpine:init', () => {
       this.save();
     },
 
-    add(newItem) {
-      const cartItem = this.items.find((item) => item.id === newItem.id);
+    saveLastOrder(order) {
+      this.lastOrder = order;
+      writeJsonStorage(LAST_ORDER_STORAGE_KEY, order);
+    },
 
-      if (!cartItem) {
+    clearLastOrder() {
+      this.lastOrder = null;
+      writeJsonStorage(LAST_ORDER_STORAGE_KEY, null);
+    },
+
+    add(newItem) {
+      const existing = this.items.find((item) => item.id === newItem.id);
+
+      if (!existing) {
         this.items.push({ ...newItem, quantity: 1, total: newItem.price });
       } else {
         this.items = this.items.map((item) => {
@@ -136,10 +174,10 @@ document.addEventListener('alpine:init', () => {
     },
 
     remove(id) {
-      const cartItem = this.items.find((item) => item.id === id);
-      if (!cartItem) return;
+      const existing = this.items.find((item) => item.id === id);
+      if (!existing) return;
 
-      if (cartItem.quantity > 1) {
+      if (existing.quantity > 1) {
         this.items = this.items.map((item) => {
           if (item.id !== id) return item;
           const nextQty = item.quantity - 1;
@@ -155,10 +193,9 @@ document.addEventListener('alpine:init', () => {
   });
 });
 
-// Form Validasi
 const checkoutButton = document.querySelector('.checkout-button');
 const checkoutStatus = document.querySelector('#checkout-status');
-checkoutButton.disabled = true;
+const checkoutForm = document.querySelector('#checkoutForm');
 
 const setCheckoutStatus = (message, isError = false) => {
   if (!checkoutStatus) return;
@@ -166,57 +203,63 @@ const setCheckoutStatus = (message, isError = false) => {
   checkoutStatus.classList.toggle('is-error', isError);
 };
 
-const form = document.querySelector('#checkoutForm');
 const validateCheckoutForm = () => {
-  const name = form.querySelector('#name').value.trim();
-  const email = form.querySelector('#email').value.trim();
-  const phone = form.querySelector('#phone').value.trim();
-  const cartHasItems = Alpine.store('cart').items.length > 0;
-  const isValid = cartHasItems && name.length > 0 && email.length > 0 && phone.length > 0;
+  if (!checkoutForm || !checkoutButton) return;
+
+  const name = checkoutForm.querySelector('#name').value.trim();
+  const email = checkoutForm.querySelector('#email').value.trim();
+  const phone = checkoutForm.querySelector('#phone').value.trim();
+  const hasCartItems = typeof Alpine !== 'undefined' && Alpine.store('cart').items.length > 0;
+  const isValid = hasCartItems && name.length > 0 && email.length > 0 && phone.length > 0;
 
   checkoutButton.disabled = !isValid;
   checkoutButton.classList.toggle('disabled', !isValid);
 };
 
-form.addEventListener('input', validateCheckoutForm);
-form.addEventListener('keyup', validateCheckoutForm);
-
-// kirim data ketika form checkout disubmit
-form.addEventListener('submit', async function (e) {
-  e.preventDefault();
-
-  const cart = Alpine.store('cart');
-  if (!cart.items.length) {
-    setCheckoutStatus('Keranjang belanja masih kosong.', true);
-    return;
-  }
-
-  const formData = new FormData(form);
-  const data = new URLSearchParams(formData);
-
+if (checkoutForm && checkoutButton) {
   checkoutButton.disabled = true;
-  checkoutButton.classList.add('disabled');
-  setCheckoutStatus('Memproses pembayaran...');
+  checkoutForm.addEventListener('input', validateCheckoutForm);
+  checkoutForm.addEventListener('keyup', validateCheckoutForm);
 
-  try {
-    const response = await fetch('php/placeOrder.php', {
-      method: 'POST',
-      body: data,
-    });
-    const result = await response.json();
+  checkoutForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-    if (!response.ok || !result.token) {
-      setCheckoutStatus(result.error || 'Gagal membuat transaksi.', true);
-      validateCheckoutForm();
+    const cart = Alpine.store('cart');
+    if (!cart.items.length) {
+      setCheckoutStatus('Keranjang belanja masih kosong.', true);
       return;
     }
 
-    if (window.snap && typeof window.snap.pay === 'function') {
+    const data = new URLSearchParams(new FormData(checkoutForm));
+    checkoutButton.disabled = true;
+    checkoutButton.classList.add('disabled');
+    setCheckoutStatus('Memproses pembayaran...');
+
+    try {
+      const response = await fetch('php/placeOrder.php', { method: 'POST', body: data });
+      const result = await response.json();
+
+      if (!response.ok || !result.token) {
+        setCheckoutStatus(result.error || 'Gagal membuat transaksi.', true);
+        validateCheckoutForm();
+        return;
+      }
+
+      if (!window.snap || typeof window.snap.pay !== 'function') {
+        setCheckoutStatus('Token transaksi dibuat, tetapi Midtrans Snap belum dimuat.', true);
+        validateCheckoutForm();
+        return;
+      }
+
       setCheckoutStatus('');
       window.snap.pay(result.token, {
         onSuccess: () => {
+          cart.saveLastOrder({
+            orderId: result.order_id,
+            grossAmount: result.gross_amount,
+          });
           cart.clear();
-          form.reset();
+          checkoutForm.reset();
           setCheckoutStatus('Pembayaran berhasil. Terima kasih!');
         },
         onPending: () => {
@@ -232,32 +275,16 @@ form.addEventListener('submit', async function (e) {
           validateCheckoutForm();
         },
       });
-    } else {
-      setCheckoutStatus('Token transaksi dibuat, tetapi Midtrans Snap belum dimuat.', true);
+    } catch (err) {
+      setCheckoutStatus('Tidak dapat terhubung ke server pembayaran.', true);
       validateCheckoutForm();
     }
-  } catch (err) {
-    setCheckoutStatus('Tidak dapat terhubung ke server pembayaran.', true);
-    validateCheckoutForm();
-  }
-});
+  });
+}
 
-// untuk format pesan ringkasan pesanan
-const formatMessage = (obj) => {
-  return `Data Customer
-  Nama  :  ${obj.name}
-  Email :  ${obj.email}
-  No HP :  ${obj.phone}
-
-Data Pesanan
-${JSON.parse(obj.items)
-  .map((item) => `${item.name} ${item.quantity} x ${rupiah(item.total)}\n`)
-  .join('')}TOTAL: ${rupiah(obj.total)}
-
-Terima kasih telah memesan di kedai kopi kami.`;
-};
-
-// konversi Ke Rupiah
+/**
+ * Format an integer amount into Indonesian Rupiah currency.
+ */
 const rupiah = (number) => {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',

@@ -1,52 +1,63 @@
-// Toggle class active untuk hamburger menu
-const navbarNav = document.querySelector('.navbar-nav');
-// ketika hamburger menu di klik
-document.querySelector('#hamburger-menu').onclick = (e) => {
-  navbarNav.classList.toggle('active');
-  e.preventDefault();
-};
+/**
+ * Initialize navbar drawer, search bar, shopping cart toggles, and outside-click dismissal.
+ */
+const initNavDrawers = () => {
+  const navbarNav = document.querySelector('.navbar-nav');
+  const searchForm = document.querySelector('.search-form');
+  const searchBox = document.querySelector('#search-box');
+  const shoppingCart = document.querySelector('.shopping-cart');
 
-// Toggle class active untuk search form
-const searchForm = document.querySelector('.search-form');
-const searchBox = document.querySelector('#search-box');
+  const hamburgerBtn = document.querySelector('#hamburger-menu');
+  const searchBtn = document.querySelector('#search-button');
+  const cartBtn = document.querySelector('#shopping-cart-button');
 
-document.querySelector('#search-button').onclick = (e) => {
-  searchForm.classList.toggle('active');
-  searchBox.focus();
-  e.preventDefault();
-};
-
-// Toggle class active untuk shopping cart
-const shoppingCart = document.querySelector('.shopping-cart');
-document.querySelector('#shopping-cart-button').onclick = (e) => {
-  shoppingCart.classList.toggle('active');
-  e.preventDefault();
-};
-
-// Klik di luar elemen
-const hm = document.querySelector('#hamburger-menu');
-const sb = document.querySelector('#search-button');
-const sc = document.querySelector('#shopping-cart-button');
-
-document.addEventListener('click', function (e) {
-  if (!e.target.isConnected) return;
-
-  if (!hm.contains(e.target) && !navbarNav.contains(e.target)) {
-    navbarNav.classList.remove('active');
+  if (hamburgerBtn && navbarNav) {
+    hamburgerBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      navbarNav.classList.toggle('active');
+    });
   }
 
-  if (!sb.contains(e.target) && !searchForm.contains(e.target)) {
-    searchForm.classList.remove('active');
+  if (searchBtn && searchForm && searchBox) {
+    searchBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      searchForm.classList.toggle('active');
+      if (searchForm.classList.contains('active')) {
+        searchBox.focus();
+      }
+    });
   }
 
-  if (!sc.contains(e.target) && !shoppingCart.contains(e.target)) {
-    shoppingCart.classList.remove('active');
+  if (cartBtn && shoppingCart) {
+    cartBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      shoppingCart.classList.toggle('active');
+    });
   }
-});
 
-// Toggle Mode Gelap & Terang
-const themeToggle = document.querySelector('#theme-toggle');
-if (themeToggle) {
+  document.addEventListener('click', (e) => {
+    // Ignore elements removed mid-click by Alpine re-renders (e.g. cart +/- buttons)
+    if (!e.target.isConnected) return;
+
+    if (hamburgerBtn && navbarNav && !hamburgerBtn.contains(e.target) && !navbarNav.contains(e.target)) {
+      navbarNav.classList.remove('active');
+    }
+    if (searchBtn && searchForm && !searchBtn.contains(e.target) && !searchForm.contains(e.target)) {
+      searchForm.classList.remove('active');
+    }
+    if (cartBtn && shoppingCart && !cartBtn.contains(e.target) && !shoppingCart.contains(e.target)) {
+      shoppingCart.classList.remove('active');
+    }
+  });
+};
+
+/**
+ * Initialize light/dark theme toggle with localStorage persistence.
+ */
+const initThemeToggle = () => {
+  const themeToggle = document.querySelector('#theme-toggle');
+  if (!themeToggle) return;
+
   const applyTheme = (theme) => {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
@@ -61,15 +72,16 @@ if (themeToggle) {
 
   themeToggle.addEventListener('click', (e) => {
     e.preventDefault();
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const nextTheme = isDark ? 'light' : 'dark';
+    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(nextTheme);
     localStorage.setItem('theme', nextTheme);
   });
-}
+};
 
-// Filter pencarian real-time untuk Menu & Produk
-const updateSectionFilter = (containerSelector, cardSelector, titleSelector, query) => {
+/**
+ * Filter cards in a container by text query and optional category, toggling empty-state feedback.
+ */
+const filterContainerCards = ({ containerSelector, cardSelector, titleSelector, query, category = 'all' }) => {
   const container = document.querySelector(containerSelector);
   if (!container) return 0;
 
@@ -77,13 +89,17 @@ const updateSectionFilter = (containerSelector, cardSelector, titleSelector, que
   container.querySelectorAll(cardSelector).forEach((card) => {
     const titleEl = card.querySelector(titleSelector);
     const title = titleEl ? titleEl.textContent.toLowerCase() : '';
-    const matches = !query || title.includes(query);
-    card.style.display = matches ? '' : 'none';
-    if (matches) visibleCount++;
+    const cardCategory = card.dataset.category || 'all';
+    const matchesQuery = !query || title.includes(query);
+    const matchesCategory = category === 'all' || cardCategory === category;
+    const isVisible = matchesQuery && matchesCategory;
+
+    card.style.display = isVisible ? '' : 'none';
+    if (isVisible) visibleCount++;
   });
 
   let emptyEl = container.querySelector('.search-empty');
-  if (query && visibleCount === 0) {
+  if (visibleCount === 0 && (query || category !== 'all')) {
     if (!emptyEl) {
       emptyEl = document.createElement('p');
       emptyEl.className = 'search-empty';
@@ -97,50 +113,181 @@ const updateSectionFilter = (containerSelector, cardSelector, titleSelector, que
   return visibleCount;
 };
 
-if (searchBox) {
-  searchBox.addEventListener('input', () => {
-    const query = searchBox.value.trim().toLowerCase();
-    updateSectionFilter('#menu .row', '.menu-card', '.menu-card-title', query);
-    updateSectionFilter('#products .row', '.product-card', 'h3', query);
-  });
+/**
+ * Initialize unified search box, clear button, and menu category filter tabs.
+ */
+const initCatalogFilters = () => {
+  const searchBox = document.querySelector('#search-box');
+  const searchClear = document.querySelector('#search-clear');
+  const filterButtons = document.querySelectorAll('.menu-filter-btn');
+  let activeCategory = 'all';
 
-  searchBox.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    const query = searchBox.value.trim().toLowerCase();
-    const menuMatches = updateSectionFilter('#menu .row', '.menu-card', '.menu-card-title', query);
-    const targetId = menuMatches > 0 ? '#menu' : '#products';
-    const targetSection = document.querySelector(targetId);
-    if (targetSection) {
-      targetSection.scrollIntoView({ behavior: 'smooth' });
+  const applyAllFilters = () => {
+    const query = searchBox ? searchBox.value.trim().toLowerCase() : '';
+    if (searchClear) {
+      searchClear.hidden = query.length === 0;
     }
-  });
-}
 
-// Form Kontak
-const contactForm = document.querySelector('#contactForm');
-const contactStatus = document.querySelector('#contact-status');
-if (contactForm) {
-  contactForm.addEventListener('submit', (e) => {
+    const menuMatches = filterContainerCards({
+      containerSelector: '#menu .row',
+      cardSelector: '.menu-card',
+      titleSelector: '.menu-card-title',
+      query,
+      category: activeCategory,
+    });
+
+    filterContainerCards({
+      containerSelector: '#products .row',
+      cardSelector: '.product-card',
+      titleSelector: 'h3',
+      query,
+    });
+
+    return menuMatches;
+  };
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.category || 'all';
+      filterButtons.forEach((item) => item.classList.toggle('active', item === btn));
+      applyAllFilters();
+    });
+  });
+
+  if (searchBox) {
+    searchBox.addEventListener('input', applyAllFilters);
+    searchBox.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const menuMatches = applyAllFilters();
+      const target = document.querySelector(menuMatches > 0 ? '#menu' : '#products');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (searchClear && searchBox) {
+    searchClear.addEventListener('click', () => {
+      searchBox.value = '';
+      applyAllFilters();
+      searchBox.focus();
+    });
+  }
+};
+
+/**
+ * Initialize contact form submission to php/contact.php with user feedback.
+ */
+const initContactForm = () => {
+  const contactForm = document.querySelector('#contactForm');
+  const contactStatus = document.querySelector('#contact-status');
+  if (!contactForm) return;
+
+  const setStatus = (message, isError = false) => {
+    if (!contactStatus) return;
+    contactStatus.textContent = message;
+    contactStatus.classList.toggle('is-error', isError);
+  };
+
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+
     const name = document.querySelector('#contact-name').value.trim();
     const email = document.querySelector('#contact-email').value.trim();
     const phone = document.querySelector('#contact-phone').value.trim();
-    const messageEl = document.querySelector('#contact-message');
-    const message = messageEl ? messageEl.value.trim() : '';
+    const message = document.querySelector('#contact-message').value.trim();
 
     if (!name || !email || !phone || !message) {
-      if (contactStatus) {
-        contactStatus.textContent = 'Mohon lengkapi nama, e-mail, nomor HP, dan pesan.';
-        contactStatus.classList.add('is-error');
-      }
+      setStatus('Mohon lengkapi nama, e-mail, nomor HP, dan pesan.', true);
       return;
     }
 
-    if (contactStatus) {
-      contactStatus.textContent = `Terima kasih, ${name}. Pesan Anda sudah kami terima.`;
-      contactStatus.classList.remove('is-error');
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    setStatus('Mengirim pesan...');
+
+    try {
+      const body = new URLSearchParams({ name, email, phone, message });
+      const response = await fetch('php/contact.php', { method: 'POST', body });
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        setStatus(result.error || 'Gagal mengirim pesan.', true);
+        return;
+      }
+
+      setStatus(result.message);
+      contactForm.reset();
+    } catch (err) {
+      setStatus('Tidak dapat terhubung ke server.', true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
-    contactForm.reset();
   });
-}
+};
+
+/**
+ * Initialize scroll reveal animations, navbar scroll-spy, and back-to-top button.
+ */
+const initScrollEnhancements = () => {
+  const revealTargets = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealTargets.forEach((el) => observer.observe(el));
+  } else {
+    revealTargets.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.navbar-nav a[href^="#"]');
+  const backToTop = document.querySelector('#back-to-top');
+  let ticking = false;
+
+  const updateOnScroll = () => {
+    ticking = false;
+    const scrollPos = window.scrollY + 180;
+
+    let currentId = 'home';
+    sections.forEach((sec) => {
+      if (scrollPos >= sec.offsetTop) {
+        currentId = sec.id;
+      }
+    });
+
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+    });
+
+    if (backToTop) {
+      backToTop.classList.toggle('show', window.scrollY > 400);
+    }
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateOnScroll);
+    },
+    { passive: true }
+  );
+
+  updateOnScroll();
+};
+
+initNavDrawers();
+initThemeToggle();
+initCatalogFilters();
+initContactForm();
+initScrollEnhancements();

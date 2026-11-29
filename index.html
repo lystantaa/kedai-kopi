@@ -66,7 +66,8 @@
 
       <!-- Search Form start -->
       <div class="search-form">
-        <input type="search" id="search-box" placeholder="search here..." />
+        <input type="search" id="search-box" placeholder="Cari menu atau biji kopi..." />
+        <button type="button" id="search-clear" class="search-clear" aria-label="Bersihkan pencarian" hidden>&times;</button>
         <label for="search-box"><i data-feather="search"></i></label>
       </div>
       <!-- Search Form end -->
@@ -117,6 +118,15 @@
 
         </form>
        </div>
+
+       <div class="last-order-box" x-show="$store.cart.lastOrder">
+         <div class="last-order-header">
+           <strong>Pesanan Terakhir</strong>
+           <button type="button" class="last-order-close" @click="$store.cart.clearLastOrder()" aria-label="Tutup ringkasan">&times;</button>
+         </div>
+         <p>ID: <span x-text="$store.cart.lastOrder?.orderId"></span></p>
+         <p>Total: <span x-text="$store.cart.lastOrder ? rupiah($store.cart.lastOrder.grossAmount) : ''"></span></p>
+       </div>
       </div>
       <!-- Shopping Cart end -->
     </nav>
@@ -135,7 +145,7 @@
     <!-- Hero Section end -->
 
     <!-- About Section start -->
-    <section id="about" class="about">
+    <section id="about" class="about reveal">
       <h2><span>Tentang</span> Kami</h2>
 
       <div class="row">
@@ -156,13 +166,19 @@
     <!-- About Section end -->
 
     <!-- Menu Section start -->
-    <section id="menu" class="menu" x-data="menu">
+    <section id="menu" class="menu reveal" x-data="menu">
       <h2><span>Menu</span> Kami</h2>
       <p>Pilihan minuman yang diracik langsung di bar setiap hari.</p>
 
+      <div class="menu-filters" role="tablist" aria-label="Filter kategori menu">
+        <button type="button" class="menu-filter-btn active" data-category="all">Semua</button>
+        <button type="button" class="menu-filter-btn" data-category="espresso">Espresso &amp; Black</button>
+        <button type="button" class="menu-filter-btn" data-category="milk-tea">Susu &amp; Matcha</button>
+      </div>
+
       <div class="row">
         <template x-for="item in items" :key="item.id">
-          <div class="menu-card">
+          <div class="menu-card" :data-category="item.category">
             <img :src="`img/${item.img}`" :alt="item.name" class="menu-card-img" />
             <h3 class="menu-card-title" x-text="`- ${item.name} -`"></h3>
             <p class="menu-card-price" x-text="rupiah(item.price)"></p>
@@ -174,7 +190,7 @@
     <!-- Menu Section end -->
 
     <!-- Products Section start -->
-    <section class="products" id="products" x-data="products">
+    <section class="products reveal" id="products" x-data="products">
       <h2><span>Produk Unggulan</span> Kami</h2>
       <p>Biji kopi sangrai kemasan 250 gram yang siap diseduh di rumah.</p>
 
@@ -224,7 +240,7 @@
     <!-- Products Section end -->
 
     <!-- Contact Section start -->
-    <section id="contact" class="contact">
+    <section id="contact" class="contact reveal">
       <h2><span>Kontak</span> Kami</h2>
       <p>Kunjungi kedai kami atau kirim pesan lewat formulir di bawah ini.</p>
 
@@ -320,6 +336,11 @@
       </div>
     </div>
     <!-- Modal Box Item Detail end -->
+
+    <!-- Back to Top Button -->
+    <a href="#home" id="back-to-top" class="back-to-top" aria-label="Kembali ke atas" title="Kembali ke atas">
+      <i data-feather="arrow-up"></i>
+    </a>
 
     <!-- Toast Notification -->
     <div id="cart-toast" class="cart-toast" role="status" aria-live="polite"></div>

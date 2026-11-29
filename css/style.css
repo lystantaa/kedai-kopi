@@ -107,7 +107,8 @@ textarea::placeholder {
   margin: 0 1rem;
 }
 
-.navbar .navbar-nav a:hover {
+.navbar .navbar-nav a:hover,
+.navbar .navbar-nav a.active {
   color: var(--accent-warm);
 }
 
@@ -120,7 +121,8 @@ textarea::placeholder {
   transition: 0.2s linear;
 }
 
-.navbar .navbar-nav a:hover::after {
+.navbar .navbar-nav a:hover::after,
+.navbar .navbar-nav a.active::after {
   transform: scaleX(0.5);
 }
 
@@ -193,6 +195,19 @@ textarea::placeholder {
   cursor: pointer;
   font-size: 2rem;
   margin-right: 1.5rem;
+  color: var(--text-primary);
+}
+
+.navbar .search-form .search-clear {
+  background: none;
+  color: var(--text-muted);
+  font-size: 2.2rem;
+  line-height: 1;
+  padding: 0 1rem;
+  cursor: pointer;
+}
+
+.navbar .search-form .search-clear:hover {
   color: var(--text-primary);
 }
 
@@ -349,20 +364,12 @@ textarea::placeholder {
   mask-image: linear-gradient(rgba(0, 0, 0, 1) 85%, rgba(0, 0, 0, 0));
 }
 
-/* .hero::after {
-  content: '';
-  display: block;
-  position: absolute;
-  width: 100%;
-  height: 30%;
-  bottom: 0;
-  background: linear-gradient(0deg, rgba(1, 1, 3, 1) 8%, rgba(255, 255, 255, 0) 50%);
-} */
-
 .hero .mask-container {
   position: absolute;
-  /* background: salmon; */
   inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   -webkit-mask-image: url('../img/header-bg.svg');
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: cover;
@@ -370,12 +377,9 @@ textarea::placeholder {
 }
 
 .hero .content {
-  padding: 1.4rem 7%;
-  /* max-width: 60rem; */
+  padding: 13rem 7% 2rem;
   width: 100%;
   text-align: center;
-  position: fixed;
-  top: 130px;
 }
 
 .hero .content h1 {
@@ -493,10 +497,37 @@ textarea::placeholder {
   color: var(--text-muted);
 }
 
+.menu .menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.menu .menu-filter-btn {
+  padding: 0.7rem 1.8rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu .menu-filter-btn:hover,
+.menu .menu-filter-btn.active {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border-color: var(--btn-bg);
+}
+
 .menu .row {
   display: flex;
   flex-wrap: wrap;
-  margin-top: 5rem;
+  margin-top: 3.5rem;
   justify-content: center;
 }
 
@@ -738,7 +769,7 @@ footer .footer-info {
 
 .cart-toast {
   position: fixed;
-  bottom: 2rem;
+  bottom: 7.5rem;
   right: 2rem;
   background-color: var(--btn-bg);
   color: var(--btn-text);
@@ -757,6 +788,80 @@ footer .footer-info {
 .cart-toast.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+.last-order-box {
+  margin-top: 1.5rem;
+  padding: 1.2rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.6rem;
+  background-color: var(--surface);
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.last-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.last-order-close {
+  background: none;
+  color: var(--text-muted);
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+
+.back-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--accent-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.6rem 1.6rem var(--card-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(1rem);
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+  z-index: 9998;
+}
+
+.back-to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  background-color: var(--btn-hover);
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(2rem);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 footer .links {
