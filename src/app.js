@@ -59,7 +59,6 @@ document.addEventListener('alpine:init', () => {
         category: 'milk-tea',
         img: 'menu/2.jpg',
         price: 25000,
-        badge: 'Best Seller',
         description: 'Bubuk matcha pilihan berpadu susu hangat yang creamy dengan rasa umami lembut dan manis yang seimbang.',
       },
       {
@@ -68,7 +67,6 @@ document.addEventListener('alpine:init', () => {
         category: 'milk-tea',
         img: 'menu/3.jpg',
         price: 30000,
-        badge: 'Best Seller',
         description: 'Kombinasi espresso, susu steamed, dan microfoam lembut dengan taburan tipis cokelat di atasnya.',
       },
       {
@@ -112,7 +110,6 @@ document.addEventListener('alpine:init', () => {
         name: 'Arabica Blend',
         img: 'products/2.jpg',
         price: 25000,
-        badge: 'Best Seller',
         description: 'Perpaduan biji Arabica pilihan dengan tingkat keasaman seimbang, rasa manis karamel lembut, dan rasa akhir yang bersih untuk seduhan harian.',
       },
       {
@@ -127,7 +124,6 @@ document.addEventListener('alpine:init', () => {
         name: 'Aceh Gayo',
         img: 'products/4.jpg',
         price: 35000,
-        badge: 'Best Seller',
         description: 'Single origin dataran tinggi Gayo dengan karakter earthy yang khas, keasaman lembut, serta aroma herbal dan rempah hangat.',
       },
       {

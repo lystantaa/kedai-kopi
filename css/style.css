@@ -581,27 +581,12 @@ textarea::placeholder {
 
 .menu .row .menu-card,
 .products .product-card {
-  position: relative;
   text-align: center;
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: 0.8rem;
   padding: 1.5rem;
   transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.25s ease, border-color 0.25s ease;
-}
-
-.card-badge {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  padding: 0.3rem 0.8rem;
-  font-size: 1rem;
-  font-weight: 600;
-  background-color: var(--primary);
-  color: #faf6ef;
-  border-radius: 999px;
-  box-shadow: 0 2px 8px var(--card-shadow);
-  z-index: 2;
 }
 
 .menu .row .menu-card:hover,
@@ -623,11 +608,6 @@ textarea::placeholder {
   box-shadow: 0 0.6rem 1.6rem var(--card-shadow);
 }
 
-.menu .row .menu-card img {
-  margin: 0.2rem auto 1rem;
-  display: block;
-}
-
 .menu .row .menu-card .menu-card-title {
   margin: 0.5rem auto 0.4rem;
   font-size: 1.6rem;
@@ -640,51 +620,14 @@ textarea::placeholder {
   font-weight: 700;
 }
 
-.menu .row .menu-card .menu-card-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 0.9rem;
-}
-
-.menu .row .menu-card .menu-detail-btn,
-.menu .row .menu-card .menu-add-btn {
-  padding: 0.6rem 1.2rem;
-  font-size: 1.2rem;
-  font-weight: 600;
-  border-radius: 0.4rem;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.menu .row .menu-card .menu-detail-btn {
-  color: var(--text-primary);
-  background-color: var(--surface-elevated);
-  border: 1px solid var(--border-strong);
-}
-
-.menu .row .menu-card .menu-detail-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.menu .row .menu-card .menu-add-btn {
-  color: var(--btn-text);
-  background-color: var(--btn-bg);
-}
-
-.menu .row .menu-card .menu-add-btn:hover {
-  background-color: var(--btn-hover);
-}
-
-/* Products Section */
-.products .product-icons {
+/* Shared Card Action Icons & Image Wrapper */
+.product-icons {
   display: flex;
   justify-content: center;
   gap: 0.4rem;
 }
 
-.products .product-icons a {
+.product-icons a {
   width: 3.4rem;
   height: 3.4rem;
   color: var(--text-primary);
@@ -697,13 +640,13 @@ textarea::placeholder {
   align-items: center;
 }
 
-.products .product-icons a:hover {
+.product-icons a:hover {
   background-color: var(--btn-bg);
   border: 1px solid var(--btn-bg);
   color: var(--btn-text);
 }
 
-.products .product-image {
+.product-image {
   padding: 0.8rem 0;
 }
 
