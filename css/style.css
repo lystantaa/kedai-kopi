@@ -379,14 +379,10 @@ textarea::placeholder {
   background-color: var(--btn-hover);
 }
 
-.form-container .checkout-secondary-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: 0.4rem;
-}
-
 .form-container .checkout-secondary-btn {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
   padding: 0.7rem 1rem;
   font-size: 1.05rem;
   background-color: var(--surface);

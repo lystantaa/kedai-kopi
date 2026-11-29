@@ -118,10 +118,7 @@
           </label>
 
           <button class="checkout-button disabled" type="submit" id="checkout-button" value="checkout">Bayar Sekarang</button>
-          <div class="checkout-secondary-actions">
-            <button type="button" id="copy-order-btn" class="checkout-secondary-btn">Salin Ringkasan Pesanan</button>
-            <button type="button" id="demo-checkout-btn" class="checkout-secondary-btn" x-show="$store.cart.demoFallbackReady">Selesaikan Pesanan (Demo)</button>
-          </div>
+          <button type="button" id="demo-checkout-btn" class="checkout-secondary-btn" x-show="$store.cart.demoFallbackReady">Selesaikan Pesanan (Demo)</button>
           <p id="checkout-status" class="form-status" aria-live="polite"></p>
 
         </form>

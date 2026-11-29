@@ -246,7 +246,6 @@ document.addEventListener('alpine:init', () => {
 const checkoutButton = document.querySelector('.checkout-button');
 const checkoutStatus = document.querySelector('#checkout-status');
 const checkoutForm = document.querySelector('#checkoutForm');
-const copyOrderBtn = document.querySelector('#copy-order-btn');
 const demoCheckoutBtn = document.querySelector('#demo-checkout-btn');
 
 const setCheckoutStatus = (message, isError = false) => {
@@ -255,49 +254,18 @@ const setCheckoutStatus = (message, isError = false) => {
   checkoutStatus.classList.toggle('is-error', isError);
 };
 
-const getCustomerValues = () => {
-  if (!checkoutForm) return { name: '', email: '', phone: '' };
-  return {
-    name: checkoutForm.querySelector('#name').value.trim(),
-    email: checkoutForm.querySelector('#email').value.trim(),
-    phone: checkoutForm.querySelector('#phone').value.trim(),
-  };
-};
-
 const validateCheckoutForm = () => {
   if (!checkoutForm || !checkoutButton) return;
 
-  const { name, email, phone } = getCustomerValues();
+  const name = checkoutForm.querySelector('#name').value.trim();
+  const email = checkoutForm.querySelector('#email').value.trim();
+  const phone = checkoutForm.querySelector('#phone').value.trim();
   const hasCartItems = typeof Alpine !== 'undefined' && Alpine.store('cart').items.length > 0;
   const isValid = hasCartItems && name.length > 0 && email.length > 0 && phone.length > 0;
 
   checkoutButton.disabled = !isValid;
   checkoutButton.classList.toggle('disabled', !isValid);
 };
-
-/**
- * Format cart contents and optional customer info into plain text for copying.
- */
-const buildOrderSummaryText = (cart, customer) => {
-  const lines = cart.items.map((item) => `- ${item.name} (${item.quantity} x ${rupiah(item.price)}) = ${rupiah(item.total)}`);
-  const header = customer.name ? `Pelanggan: ${customer.name} (${customer.phone || '-'})` : 'Ringkasan Pesanan Kopi Kenangan Senja';
-  return `${header}\n${lines.join('\n')}\nTotal: ${rupiah(cart.total)}`;
-};
-
-if (copyOrderBtn) {
-  copyOrderBtn.addEventListener('click', async () => {
-    const cart = Alpine.store('cart');
-    if (!cart.items.length) return;
-
-    const text = buildOrderSummaryText(cart, getCustomerValues());
-    try {
-      await navigator.clipboard.writeText(text);
-      setCheckoutStatus('Ringkasan pesanan disalin ke clipboard.');
-    } catch (err) {
-      setCheckoutStatus('Gagal menyalin otomatis. Silakan salin manual dari keranjang.', true);
-    }
-  });
-}
 
 if (demoCheckoutBtn) {
   demoCheckoutBtn.addEventListener('click', () => {
