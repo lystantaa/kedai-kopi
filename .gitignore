@@ -3,4 +3,5 @@
 Thumbs.db
 *.log
 php/config.php
-php/storage/
+php/storage/*
+!php/storage/.htaccess

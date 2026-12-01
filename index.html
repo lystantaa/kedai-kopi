@@ -93,18 +93,17 @@
        <h4 x-show="!$store.cart.items.length" style="margin-top: 1rem;">Keranjang Masih Kosong</h4>
        <h4 x-show="$store.cart.items.length">Total : <span x-text="rupiah($store.cart.total)"></span></h4>
        <div class="cart-actions" x-show="$store.cart.items.length">
-         <button type="button" class="cart-clear-btn" @click="$store.cart.clear()">Kosongkan Keranjang</button>
+         <button type="button" class="cart-clear-btn" @click="$store.cart.clear(); setCheckoutStatus('')">Kosongkan Keranjang</button>
        </div>
 
 
        <div class="form-container" x-show="$store.cart.items.length">
         <form action="" id="checkoutForm">
           <input type="hidden" name="items" :value="JSON.stringify($store.cart.items.map(({ id, quantity }) => ({ id, quantity })))">
-          <input type="hidden" name="total" :value="$store.cart.total">
           <h5>Detail Pelanggan</h5>
           <label for="name">
             <span>Nama </span>
-            <input type="text" name="name" id="name" required>
+            <input type="text" name="name" id="name" maxlength="100" required>
           </label>
 
           <label for="email">
@@ -119,10 +118,10 @@
 
           <button class="checkout-button disabled" type="submit" id="checkout-button" value="checkout">Bayar Sekarang</button>
           <button type="button" id="demo-checkout-btn" class="checkout-secondary-btn" x-show="$store.cart.demoFallbackReady">Selesaikan Pesanan (Demo)</button>
-          <p id="checkout-status" class="form-status" aria-live="polite"></p>
-
         </form>
        </div>
+
+       <p id="checkout-status" class="form-status" aria-live="polite"></p>
 
        <div class="last-order-box" x-show="$store.cart.lastOrder">
          <div class="last-order-header">
