@@ -1,6 +1,0 @@
-.git
-.gitignore
-.vscode
-*.log
-php/config.php
-php/storage/*.php
